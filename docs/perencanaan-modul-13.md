@@ -48,8 +48,8 @@ Petugas laboratorium (`admin`) bertugas mengelola data katalog buku laboratorium
 ## 4. Rancangan Alur MVC Pencarian dan Filter
 
 1. **Permintaan Pengguna**: Pembaca atau Admin mengirimkan form filter `GET /buku?cari=Laravel` menuju `BukuController@index`.
-2. **Validasi Input Query**: `BukuController@index` memeriksa parameter query `cari` dan `kategori_id`.
-3. **Query Model Eloquent**: Model `Buku` dengan eager loading `with('kategori')` memfilter kolom `judul` (`LIKE %cari%`) dan/atau `kategori_id`, diurutkan berdasarkan `id`.
+2. **Validasi Input Query**: `BukuController@index(Request $request)` memvalidasi parameter query menggunakan aturan `cari` (`nullable|string|max:100`) dan `kategori_id` (`nullable|integer|exists:kategoris,id`).
+3. **Query Model Eloquent**: Model `Buku` dengan eager loading `with('kategori')` memfilter kolom `judul` (`LIKE %cari%`) dan/atau `kategori_id`, diurutkan berdasarkan `id`, serta mengambil daftar `Kategori::orderBy('nama')->get()` untuk mengisi pilihan dropdown filter kategori.
 4. **Penyajian View Blade**: View `resources/views/buku/index.blade.php` menampilkan form filter GET dan tabel hasil (`BK002`), sementara direktif `@can('kelola-buku')` menampilkan kolom Aksi hanya untuk `admin`.
 5. **Perlindungan Akses Tulis**: Apabila `pembaca` mengakses `/buku/create` secara langsung, middleware `auth` dan `can:kelola-buku` menghentikan request dengan `403 Forbidden` sebelum mencapai method CRUD pada `BukuController`.
 
@@ -74,3 +74,18 @@ Petugas laboratorium (`admin`) bertugas mengelola data katalog buku laboratorium
 3. **KP-03 (Filter Berdasarkan Kategori)**: Diberikan kategori *Pemrograman* (memiliki `BK001` dan `BK002`) dan *Basis Data*; ketika pengguna memilih kategori *Pemrograman* pada filter `GET /buku`; maka sistem menampilkan `BK001` dan `BK002`.
 4. **KP-04 (Filter Kosong / Semua Kategori)**: Diberikan pengguna yang telah login; ketika mengakses `GET /buku` dengan kolom `cari` kosong dan kategori `Semua`; maka seluruh data buku pada katalog ditampilkan secara lengkap.
 5. **KP-05 (Proteksi Route Tulis dari Pembaca)**: Diberikan akun `pembaca` yang sedang login; ketika mengetik URL `GET /buku/create` atau mengirim `POST /buku` secara langsung; maka sistem menolak akses dengan status `403 Forbidden` dan data buku tetap tidak berubah.
+6. **KP-06 (Validasi Input Filter Tidak Valid)**: Diberikan pengguna yang sedang login; ketika mengirimkan parameter `cari` lebih dari 100 karakter atau `kategori_id` yang tidak terdaftar di tabel `kategoris` (misalnya `kategori_id=999`); maka validasi menolak input tersebut dan tidak mengeksekusi query filter yang salah.
+
+---
+
+## 7. Catatan Hasil Konsultasi dan Revisi Rancangan
+
+- **Catatan Konsultasi**:
+  1. Metode `BukuController@index` dari Modul 12 baru mengirimkan variabel `$bukus`, sehingga perlu direncanakan pengiriman variabel `$kategoris` (`Kategori::orderBy('nama')->get()`) agar dropdown filter kategori pada `index.blade.php` terisi secara dinamis.
+  2. Aturan validasi pada parameter GET perlu dirinci secara eksplisit sebagai `nullable` dengan batas panjang `max:100` dan pemeriksaan `exists:kategoris,id`, serta dilengkapi kriteria penerimaan untuk masukan filter tidak valid.
+- **Revisi Rancangan yang Diterapkan**:
+  1. Memperbarui langkah ke-2 dan ke-3 pada **Rancangan Alur MVC** dengan aturan validasi `nullable|string|max:100` (`cari`), `nullable|integer|exists:kategoris,id` (`kategori_id`), serta pengiriman koleksi `Kategori::orderBy('nama')->get()`.
+  2. Menambahkan kriteria penerimaan **KP-06 (Validasi Input Filter Tidak Valid)** pada daftar kriteria penerimaan Modul 14.
+- **Strategi Repository**:
+  Branch `master` tetap mempertahankan kode aplikasi Modul 12 yang stabil tanpa perubahan kode fitur. Implementasi pengodean filter buku pada minggu ke-14 akan dikerjakan pada branch baru `praktik/filter-buku` yang hanya mengubah `BukuController@index` dan `resources/views/buku/index.blade.php`.
+
