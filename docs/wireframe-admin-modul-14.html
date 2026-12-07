@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- WIREFRAME RANCANGAN STATIS MODUL 13 (ACUAN BLADE MODUL 14 - BELUM DIKODEKAN KE APLIKASI) -->
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Rancangan Daftar Buku - Wireframe Admin</title>
+</head>
+<body>
+    <h1>Rancangan Daftar Buku</h1>
+    <p>Masuk sebagai Mahasiswa Praktikum (admin)</p>
+    <form method="POST" action="#">
+        <button type="button">Keluar</button>
+    </form>
+
+    <p><a href="#">Tambah Buku</a></p>
+
+    <form method="GET" action="/buku">
+        <p>Cari judul <input type="text" name="cari" value="Laravel"></p>
+        <p>Kategori
+            <select name="kategori_id">
+                <option value="">Semua</option>
+                <option value="1">Pemrograman</option>
+                <option value="2">Basis Data</option>
+            </select>
+        </p>
+        <button type="submit">Terapkan</button>
+    </form>
+
+    <table border="1">
+        <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+            <th>Aksi</th>
+        </tr>
+        <tr>
+            <td>BK002</td>
+            <td>Belajar Laravel</td>
+            <td>Pemrograman</td>
+            <td>
+                <a href="#">Ubah</a>
+                <form method="POST" action="#">
+                    <button type="button">Hapus</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
